@@ -1,0 +1,18 @@
+{
+  "name": "中考数学满分宝典",
+  "short_name": "满分宝典",
+  "description": "诊断漏洞、建立方法、限时模考，用一条可执行的路径逼近中考数学满分。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f4ec",
+  "theme_color": "#102a43",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

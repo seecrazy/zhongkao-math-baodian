@@ -1,0 +1,334 @@
+# 维护与交接手册 · 中考数学满分宝典
+
+> 面向下一位维护者。先读本文，再读 `README.md` / `DESIGN.md` / `PROGRESS.md`。  
+> 最后更新：2026-12-14
+
+## 1. 一分钟了解
+
+- **项目**：中考数学满分宝典，纯静态 Astro 网站，无后端。
+- **入口**：`src/pages/index.astro`。
+- **交互核心**：`src/components/*.tsx`（React 岛）。
+- **数据**：`src/data/*` + `src/content/lessons/*.mdx`。
+- **逻辑**：`src/lib/*`（判分、诊断、复习、模考、进度、存储）。
+- **样式**：`src/styles/global.css`（原生 CSS，全站设计系统）。
+- **搜索**：Pagefind，构建后生成在 `dist/pagefind`。
+- **部署**：GitHub Pages，`.github/workflows/deploy.yml`。
+- **数据存储**：浏览器 `localStorage`，键名前缀 `zkbaodian:`。
+
+## 2. 本地启动
+
+要求 Node.js ≥ 22.23.4（CI 使用 Node 24）。
+
+```bash
+npm install
+npm run dev
+```
+
+打开 `http://localhost:4321/`。
+
+如果 Windows 环境里 `npm` 不在 PATH：
+
+```powershell
+$env:Path = "C:\path\to\node;" + $env:Path
+npm install
+npm run dev
+```
+
+### 验证命令
+
+```bash
+npm run check     # Astro + TypeScript
+npm test          # Vitest
+npm run build     # 生产构建 + Pagefind
+npm run preview   # 预览 dist
+npm run validate  # check + test + build
+```
+
+提交前建议至少跑：
+
+```bash
+npm run validate
+```
+
+## 3. 部署
+
+### 3.1 GitHub Pages
+
+1. 推送到 GitHub 的 `main` 分支。
+2. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
+3. Actions 会自动运行 `.github/workflows/deploy.yml`。
+4. 工作流通过 `actions/configure-pages` 获取 `origin` / `base_path`，传入：
+   - `SITE_URL`
+   - `BASE_PATH`
+
+### 3.2 本地模拟子路径构建
+
+```powershell
+$env:SITE_URL='https://username.github.io'
+$env:BASE_PATH='/zhongkao-math-baodian/'
+npm run build
+npm run preview
+```
+
+访问 `http://127.0.0.1:4321/zhongkao-math-baodian/`。
+
+> `astro preview` 会读取磁盘上的 `dist`；重新构建后无需重启预览服务，但浏览器可能缓存旧 CSS/JS，必要时强制刷新。
+
+### 3.3 基路径规则
+
+- 所有站内链接必须用 `withBase('/xxx')`，不要写死 `/xxx`。
+- 静态资源引用同理，使用 `withBase('/favicon.svg')` 等。
+- `BASE_PATH` 会被规范化为前后都带 `/` 的形式。
+- Pagefind 的 `--site dist` 不额外设置 base；搜索索引里的 URL 来自构建后的 HTML，Astro 已经写入基路径。
+- 修改 `astro.config.mjs` 的 `base` 后，务必重新构建并全局搜索 `href="/` / `src="/` 检查是否遗漏。
+
+## 4. 内容维护
+
+### 4.1 新增一道题
+
+1. 在对应模块文件（如 `src/data/questions/equation.ts`）追加对象。
+2. 必填字段：
+   ```ts
+   {
+     id: 'm2-16',              // 唯一，格式 m<模块号>-<两位序号>
+     moduleId: 'equation',
+     lessonId: 'quadratic-equations',
+     difficulty: 1,             // 1–5
+     tier: 'basic',             // basic | medium | hard
+     type: 'choice',            // choice | fill | solve
+     stem: '题干，公式用 $...$',
+     options: ['A', 'B', 'C', 'D'], // choice 必填
+     correctIndex: 0,               // choice 必填，0 起
+     answer: '$答案$',
+     acceptableAnswers: ['答案'],    // fill 可选，归一化后匹配
+     solution: '解析',
+     hint: '提示',
+     commonMistake: '易错点',
+     scoringPoints: ['评分点 1'],    // solve 建议必填
+     source: '原创精编',
+     estimatedSeconds: 45,
+   }
+   ```
+3. 如果新增了模块文件，需要同步 `src/data/questions/index.ts` 的聚合。
+4. 运行 `npm test`；`content.test.ts` 会检查 ID 唯一、模块/微课引用、题型字段、答案/解析完整性、难度覆盖等。
+5. 如果题目要进入诊断或仿真卷，分别修改：
+   - `src/data/diagnostic.ts`
+   - `src/data/papers.ts`（确保题型与 section 匹配、分值之和为 120）
+6. 运行 `npm run build`，在浏览器检查公式与移动端布局。
+
+> 题号/模块号约定：`m1` 数与式、`m2` 方程与不等式、`m3` 函数、`m4` 三角形、`m5` 四边形、`m6` 圆、`m7` 图形变换、`m8` 综合/统计概率。新增时保持可读即可，测试会校验格式。
+
+### 4.2 新增/修改微课
+
+1. 在 `src/content/lessons/` 新增 `.mdx` 文件（slug 即文件名）。
+2. frontmatter 必须包含：
+   ```yaml
+   ---
+   title: 课程标题
+   moduleId: equation
+   order: 3
+   summary: 一句话摘要
+   goal: 学完能做到什么
+   time: 12
+   difficulty: 基础
+   tags: [一元二次方程]
+   prerequisites: [因式分解]
+   exerciseIds: [m2-05]
+   keyPoints: [要点]
+   pitfalls: [易错点]
+   checks: [检查动作]
+   ---
+   ```
+3. 正文建议结构：先判断 → 核心方法 → 例题 → 易错点 → 当堂练习 → 30 秒检查。
+4. `exerciseIds` 必须指向真实题目；建议每节课至少 1 题。
+5. 公式使用 `$...$` / `$$...$$`，构建时由 KaTeX 静态渲染。
+6. 把 slug 加入对应模块的 `lessonSlugs`（`src/data/modules.ts`），并保证总数仍为 16（或同步更新测试与页面文案）。
+7. `npm test` 会校验模块与微课一一对应、题目引用的 lessonId 合法。
+
+### 4.3 新增公式
+
+编辑 `src/data/formulas.ts`：
+
+```ts
+{
+  id: 'f-27',
+  category: 'function',       // 必须是 FORMULA_CATEGORIES 中的 id
+  title: '公式名称',
+  formula: '$$...$$',         // KaTeX
+  plain: '文字表达',
+  condition: '适用条件（必填）',
+  caution: '常见陷阱（可选）',
+}
+```
+
+测试会检查数量、ID 唯一、分类合法、条件与说明完整。若数量变化，需要同步 `content.test.ts` 与首页/关于页文案中的“26 条公式”。
+
+### 4.4 修改仿真卷
+
+- 结构在 `src/data/papers.ts`：3 个 section（choice / fill / solve），25 题，总分 120。
+- `validatePaper()` 会检查：
+  - 题目存在且类型匹配；
+  - 每题分值 > 0；
+  - 总分是否等于 `totalScore`；
+  - 题目是否重复。
+- 修改后运行 `npm test` 与 `npm run build`，并走一遍模考流程。
+- 150 分制只在报告里折算，不改变卷面结构；如需真正的 150 分制卷，需要新增 paper 并按分制选择。
+
+### 4.5 修改站点文案/导航
+
+- 站点名、描述、导航、五关、路线、FAQ：`src/data/site.ts`。
+- 页脚文案：`src/components/Footer.astro`。
+- 首页：`src/pages/index.astro`。
+- 关于页边界说明：`src/pages/about.astro`。
+- 修改后注意同步 `README.md` / `PROGRESS.md` 中的数量与描述。
+
+## 5. 数据与状态
+
+### 5.1 localStorage 键
+
+| 键 | 内容 |
+| --- | --- |
+| `zkbaodian:settings:v1` | 分制、目标、地区、更新时间 |
+| `zkbaodian:progress:v1` | 答题记录、微课完成、诊断、模考摘要、学习天数 |
+| `zkbaodian:mistakes:v1` | 错题记录、复习阶段、下次复习时间、错因、掌握度 |
+| `zkbaodian:mock-session:v1` | 进行中的模考会话（刷新可恢复） |
+
+统一入口：`src/lib/storage.ts` 的 `STORAGE_KEYS`。不要在组件里直接拼字符串键名。
+
+### 5.2 数据变更通知
+
+写入 localStorage 后会触发：
+
+```ts
+window.dispatchEvent(new CustomEvent('zkbaodian:data-changed', { detail: { key } }))
+```
+
+React 组件通过 `useProgress()` / `useSettings()`（`src/components/hooks.ts`）订阅并刷新。新增写入逻辑时优先复用 storage 层，避免状态不同步。
+
+### 5.3 备份/恢复
+
+- 学习报告页提供 JSON 导出/导入。
+- 备份数据结构见 `src/lib/types.ts` 的 `BackupData`。
+- 修改存储 schema 时必须提升 `version` 并考虑旧数据迁移；当前版本为 `1`。
+
+## 6. 搜索
+
+- 构建命令：`astro build && pagefind --site dist`。
+- 搜索页面：`src/pages/search.astro`。
+- Pagefind UI 翻译占位符必须使用：
+  - `[COUNT]`
+  - `[SEARCH_TERM]`
+  - `[DIFFERENT_TERM]`
+  - 不是 `{count}` 之类的花括号占位符。
+- 开发服务器中搜索不可用，必须 `npm run build && npm run preview` 验证。
+- 只索引带 `data-pagefind-body` 的页面主体；新增页面时确认该属性来自 `BaseLayout` 或手动加上。
+- 如果搜索结果为 0，先检查：
+  1. 是否在生产构建后访问；
+  2. 页面是否被 `data-pagefind-ignore` 排除；
+  3. 关键词是否被分词/停用词处理；
+  4. 构建日志是否显示索引页面数。
+
+## 7. 样式维护
+
+- 所有全局样式在 `src/styles/global.css`。
+- 文件按「基础 → 组件 → 页面 → 响应式 → 可访问性补丁」分块，使用 `/* ...-end */` 标记辅助定位。
+- 新增样式建议追加到文件末尾（在最后的可访问性补丁之后），不要随意打乱现有分块。
+- 设计令牌在文件顶部 `:root`，颜色/字体/圆角优先用令牌，不写魔法值。
+- 断点顺序：1120 → 980 → 760 → 640。移动端样式写在对应 `@media (max-width: ...)` 内。
+- 新增页面后至少检查 390px / 768px / 1280px。
+- 注意选择器作用对象：`class="btn-row home-hero__actions"` 时，规则应写 `.home-hero__actions`，不要写 `.home-hero__actions .btn-row`。
+- 不要用 `opacity: 0` 做首屏 reveal；当前只做位移，避免内容不可见和自动化对比度误报。
+
+## 8. 测试
+
+### 8.1 现有测试
+
+```bash
+npm test
+```
+
+- `quiz.test.ts`：填空归一化、客观题判定。
+- `review.test.ts`：间隔复习、错因、掌握度。
+- `diagnostic.test.ts`：诊断评分/等级/计划。
+- `date.test.ts`：本地日期键。
+- `mock.test.ts`：仿真卷结构/计分/折算。
+- `progress.test.ts`：进度统计。
+- `content.test.ts`：数量、ID、引用、字段完整性。
+
+### 8.2 修改后的最低验证
+
+- 改判分/归一化：跑 `npm test`，补边界用例。
+- 改诊断/模考：跑测试，再走一遍完整浏览器流程。
+- 改题库/微课/公式：跑 `npm test` 和 `npm run build`。
+- 改样式：跑 Lighthouse（可访问性）或至少检查对比度/标题层级。
+- 改路径/部署：用 `BASE_PATH` 构建，检查资源、导航、搜索链接。
+
+## 9. 常见问题
+
+### Q1：开发环境搜索没结果？
+
+Pagefind 只在生产构建后生成。执行：
+
+```bash
+npm run build
+npm run preview
+```
+
+### Q2：GitHub Pages 样式/脚本 404？
+
+检查：
+
+- `BASE_PATH` 是否与仓库名一致（前后都有 `/`）；
+- 页面是否使用 `withBase()`；
+- `astro.config.mjs` 的 `base` 是否生效；
+- 是否部署了 `dist` 而不是源码。
+
+### Q3：刷新模考页面，计时/答案还在吗？
+
+进行中的模考保存在 `zkbaodian:mock-session:v1`，刷新可恢复。交卷后会话清除，报告写入进度。
+
+### Q4：学习数据会丢吗？
+
+会。localStorage 是浏览器本地数据，清理浏览器、换设备、隐私模式都会丢失。学习报告页提供 JSON 备份。
+
+### Q5：150 分制为什么模考还是 120 分？
+
+仿真卷按 120 分制命题，150 分制只做折算展示。若要真正的 150 分制卷，需要新增试卷数据与选择逻辑。
+
+### Q6：构建出现 Astro `z` 弃用提示？
+
+来自 `src/content.config.ts` 的旧 schema API，当前只是 hint，不影响构建。升级 Astro 时迁移到新版 `z` 导入或 schema 写法。
+
+### Q7：微课练习点了没反应？
+
+练习区使用 `client:visible`，需要滚动到 `#practice` 附近触发水合。自动化测试时先滚动到练习区再点击。
+
+### Q8：页面出现横向滚动？
+
+优先检查：
+
+- 固定宽度/最小宽度元素；
+- 按钮组在 390px 下是否换行；
+- 数学公式是否放在可横向滚动的容器内；
+- 自定义 `100vw` 是否包含滚动条；
+- 绝对定位装饰是否超出但未设置 `overflow: hidden`。
+
+## 10. 交接检查清单
+
+- [ ] `npm ci` 可安装。
+- [ ] `npm run check` 0 errors。
+- [ ] `npm test` 全部通过。
+- [ ] `BASE_PATH=/<repo>/ npm run build` 成功。
+- [ ] `npm run preview` 下首页、诊断、模考、错题、搜索可用。
+- [ ] GitHub Pages 工作流可部署。
+- [ ] 文档中的数量、命令、路径与实际一致。
+- [ ] 变更已提交到 Git。
+
+## 11. 当前仓库状态
+
+- 版本：v1.0。
+- 生产构建：30 个页面，Pagefind 索引 27 个页面。
+- 测试：7 个文件 / 62 条通过。
+- 文档：`README.md`、`DESIGN.md`、`PROGRESS.md`、`HANDOFF.md` 已就位。
+- Git：本地仓库已初始化并提交（详见 `git log`）。
+- 已知待办：移动端 Lighthouse 性能评分、真机测试、教师审校、真题扩展。
