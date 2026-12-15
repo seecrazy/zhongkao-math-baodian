@@ -150,4 +150,21 @@ export const numberQuestions: Question[] = [
     source: '原创精编',
     estimatedSeconds: 160,
   },
+  {
+    id: 'm1-09',
+    moduleId: 'number',
+    lessonId: 'fractions-radicals',
+    difficulty: 4,
+    tier: 'hard',
+    type: 'fill',
+    stem: '已知 $a+b=3$，$ab=1$，则 $a^3+b^3=$ ______。',
+    answer: '$18$',
+    acceptableAnswers: ['18'],
+    solution:
+      '$a^3+b^3=(a+b)^3-3ab(a+b)=3^3-3\\cdot1\\cdot3=27-9=18$。这里不需要分别求出 $a,b$，把目标式整体用 $a+b$ 与 $ab$ 表示即可。',
+    hint: '把 $a^3+b^3$ 用 $a+b$ 与 $ab$ 表示。',
+    commonMistake: '试图先解出 $a,b$ 再代入；或展开时忘记减去 $3ab(a+b)$。',
+    source: '原创精编',
+    estimatedSeconds: 100,
+  },
 ];

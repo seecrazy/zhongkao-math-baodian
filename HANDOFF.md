@@ -140,7 +140,7 @@ npm run preview
    ---
    ```
 3. 正文建议结构：先判断 → 核心方法 → 例题 → 易错点 → 当堂练习 → 30 秒检查。
-4. `exerciseIds` 必须指向真实题目；建议每节课至少 1 题。
+4. `exerciseIds` 必须指向真实题目；当前约定每节课至少 3 题，且每道题至少被一节微课引用。`npm test` 会校验数量、重复、跨模块引用和全题库覆盖。
 5. 公式使用 `$...$` / `$$...$$`，构建时由 KaTeX 静态渲染。
 6. 把 slug 加入对应模块的 `lessonSlugs`（`src/data/modules.ts`），并保证总数仍为 16（或同步更新测试与页面文案）。
 7. `npm test` 会校验模块与微课一一对应、题目引用的 lessonId 合法。
@@ -166,6 +166,9 @@ npm run preview
 ### 4.4 修改仿真卷
 
 - 结构在 `src/data/papers.ts`：3 个 section（choice / fill / solve），25 题，总分 120。
+- 当前蓝图：12 选择 × 3 分 = 36；6 填空 × 3 分 = 18；7 解答 = 66；八个模块各 3–4 题；难度为基础 7 / 中档 11 / 压轴 7。
+- 填空题至少保留 1 道压轴（当前为 `m1-09`），解答题保留图形变换（当前为 `m7-09`）与综合压轴（`m8-08`）。
+- 模考页 `src/pages/papers.astro` 会从 `MOCK_PAPER` 动态计算模块覆盖、难度统计和组卷说明；改卷后无需手改蓝图数字。
 - `validatePaper()` 会检查：
   - 题目存在且类型匹配；
   - 每题分值 > 0；
@@ -253,7 +256,7 @@ npm test
 - `date.test.ts`：本地日期键。
 - `mock.test.ts`：仿真卷结构/计分/折算。
 - `progress.test.ts`：进度统计。
-- `content.test.ts`：数量、ID、引用、字段完整性。
+- `content.test.ts`：数量、ID、引用、字段完整性；微课每节至少 3 题、全题库至少被引用一次、练习与题目同模块。
 
 ### 8.2 修改后的最低验证
 
@@ -313,22 +316,38 @@ npm run preview
 - 自定义 `100vw` 是否包含滚动条；
 - 绝对定位装饰是否超出但未设置 `overflow: hidden`。
 
+### Q9：`astro preview` 下带基路径的页面 404？
+
+`astro preview` 默认把 `dist` 挂在根路径，而带 `BASE_PATH` 构建出的 HTML 使用 `/repo/_astro/...` 绝对资源地址，直接访问根路径会丢 CSS/JS。两种验证方式：
+
+```bash
+# 方式 A：本地视觉检查时按根路径构建
+npm run build
+npm run preview
+
+# 方式 B：验证 GitHub Pages 子路径，把 dist 挂到 /<repo>/ 下
+# 可用任意静态服务器，将 dist 映射到 /<repo>/，不要直接访问 preview 根路径
+```
+
+GitHub Pages 会把站点部署在仓库子路径下，因此生产环境不受此限制。
+
 ## 10. 交接检查清单
 
 - [ ] `npm ci` 可安装。
 - [ ] `npm run check` 0 errors。
 - [ ] `npm test` 全部通过。
 - [ ] `BASE_PATH=/<repo>/ npm run build` 成功。
-- [ ] `npm run preview` 下首页、诊断、模考、错题、搜索可用。
+- [ ] 根路径构建或子路径挂载下，首页、诊断、模考、错题、搜索可用。
 - [ ] GitHub Pages 工作流可部署。
 - [ ] 文档中的数量、命令、路径与实际一致。
 - [ ] 变更已提交到 Git。
 
 ## 11. 当前仓库状态
 
-- 版本：v1.0。
-- 生产构建：30 个页面，Pagefind 索引 27 个页面。
-- 测试：7 个文件 / 62 条通过。
+- 版本：v1.1（内容增强）。
+- 内容：73 题、16 题诊断、25 题仿真卷；每个模块都有基础/中档/压轴题，诊断每模块 2 题，模考每模块 3–4 题。
+- 生产构建：30 个页面，Pagefind 索引 27 个页面（具体词数见构建日志）。
+- 测试：7 个文件 / 65 条通过。
 - 文档：`README.md`、`DESIGN.md`、`PROGRESS.md`、`HANDOFF.md` 已就位。
 - Git：本地仓库已初始化并提交（详见 `git log`）。
 - 已知待办：移动端 Lighthouse 性能评分、真机测试、教师审校、真题扩展。

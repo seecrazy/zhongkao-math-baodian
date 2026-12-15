@@ -32,10 +32,10 @@ describe('学习模块与微课', () => {
 });
 
 describe('题库完整性', () => {
-  it('共 60 道原创题，ID 唯一', () => {
-    expect(QUESTIONS).toHaveLength(60);
-    expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(60);
-    expect(QUESTION_MAP.size).toBe(60);
+  it('共 73 道原创题，ID 唯一', () => {
+    expect(QUESTIONS).toHaveLength(73);
+    expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(73);
+    expect(QUESTION_MAP.size).toBe(73);
   });
 
   it('每道题都有题干、答案、解析与提示', () => {
@@ -78,7 +78,7 @@ describe('题库完整性', () => {
     expect(counts.basic).toBeGreaterThan(0);
     expect(counts.medium).toBeGreaterThan(0);
     expect(counts.hard).toBeGreaterThan(0);
-    expect(counts.basic + counts.medium + counts.hard).toBe(60);
+    expect(counts.basic + counts.medium + counts.hard).toBe(73);
   });
 
   it('每道题的 moduleId 与 lessonId 属于同一模块', () => {
@@ -91,11 +91,54 @@ describe('题库完整性', () => {
   });
 });
 
+describe('微课练习覆盖', () => {
+  const lessonExerciseIds = new Map<string, string[]>();
+  for (const file of lessonFiles) {
+    const source = fs.readFileSync(path.join(lessonDir, `${file}.mdx`), 'utf8');
+    const match = source.match(/^exerciseIds:\s*\[(.*?)\]/m);
+    expect(match, `${file} 缺少 exerciseIds`).not.toBeNull();
+    lessonExerciseIds.set(
+      file,
+      [...match![1].matchAll(/"([^"]+)"/g)].map((item) => item[1]),
+    );
+  }
+
+  it('每节微课至少 3 道练习，且引用不重复', () => {
+    for (const [slug, ids] of lessonExerciseIds) {
+      expect(ids.length, `${slug} 练习不足`).toBeGreaterThanOrEqual(3);
+      expect(new Set(ids).size, `${slug} 存在重复练习`).toBe(ids.length);
+    }
+  });
+
+  it('每道题至少被一节微课引用', () => {
+    const referenced = new Set([...lessonExerciseIds.values()].flat());
+    expect(referenced.size).toBe(QUESTIONS.length);
+    for (const question of QUESTIONS) {
+      expect(referenced.has(question.id), `${question.id} 未被微课引用`).toBe(true);
+    }
+  });
+
+  it('微课练习与题目属于同一模块', () => {
+    const lessonModule = new Map(
+      MODULES.flatMap((module) => module.lessonSlugs.map((slug) => [slug, module.id] as const)),
+    );
+    for (const [slug, ids] of lessonExerciseIds) {
+      for (const id of ids) {
+        const question = QUESTION_MAP.get(id);
+        expect(question, `${slug} 引用了不存在的题目 ${id}`).toBeDefined();
+        expect(question!.moduleId, `${slug} 引用了其他模块的题目 ${id}`).toBe(
+          lessonModule.get(slug),
+        );
+      }
+    }
+  });
+});
+
 describe('诊断配置', () => {
-  it('15 道诊断题全部存在且不重复', () => {
-    expect(DIAGNOSTIC_QUESTION_IDS).toHaveLength(15);
-    expect(new Set(DIAGNOSTIC_QUESTION_IDS).size).toBe(15);
-    expect(DIAGNOSTIC_META.questionCount).toBe(15);
+  it('16 道诊断题全部存在且不重复', () => {
+    expect(DIAGNOSTIC_QUESTION_IDS).toHaveLength(16);
+    expect(new Set(DIAGNOSTIC_QUESTION_IDS).size).toBe(16);
+    expect(DIAGNOSTIC_META.questionCount).toBe(16);
     for (const id of DIAGNOSTIC_QUESTION_IDS) {
       expect(QUESTION_MAP.has(id)).toBe(true);
     }

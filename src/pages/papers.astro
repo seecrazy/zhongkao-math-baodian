@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { MODULES } from '../data/modules';
+import { QUESTION_MAP } from '../data/questions';
 import { MOCK_PAPER, computedPaperTotal, paperQuestionIds } from '../data/papers';
 import { withBase } from '../lib/paths';
 
@@ -16,6 +18,35 @@ const sections = MOCK_PAPER.sections.map((section) => ({
 const solveCount = MOCK_PAPER.sections
   .filter((section) => section.id === 'solve')
   .reduce((sum, section) => sum + section.questionIds.length, 0);
+
+const moduleCounts = MODULES.map((module) => ({
+  ...module,
+  count: ids.filter((id) => QUESTION_MAP.get(id)?.moduleId === module.id).length,
+}));
+const maxModuleCount = Math.max(...moduleCounts.map((module) => module.count), 1);
+const minModuleCount = Math.min(...moduleCounts.map((module) => module.count));
+const difficultyCounts = {
+  basic: ids.filter((id) => QUESTION_MAP.get(id)?.tier === 'basic').length,
+  medium: ids.filter((id) => QUESTION_MAP.get(id)?.tier === 'medium').length,
+  hard: ids.filter((id) => QUESTION_MAP.get(id)?.tier === 'hard').length,
+};
+const fillSection = MOCK_PAPER.sections.find((section) => section.id === 'fill');
+const solveSection = MOCK_PAPER.sections.find((section) => section.id === 'solve');
+const moduleTitleOf = (id: string) => {
+  const moduleId = QUESTION_MAP.get(id)?.moduleId;
+  return MODULES.find((module) => module.id === moduleId)?.title ?? '';
+};
+const hardFillModules = [
+  ...new Set(
+    (fillSection?.questionIds ?? [])
+      .filter((id) => QUESTION_MAP.get(id)?.tier === 'hard')
+      .map(moduleTitleOf)
+      .filter(Boolean),
+  ),
+];
+const transformSolveCount = (solveSection?.questionIds ?? []).filter(
+  (id) => QUESTION_MAP.get(id)?.moduleId === 'transform',
+).length;
 ---
 
 <BaseLayout
@@ -116,6 +147,94 @@ const solveCount = MOCK_PAPER.sections
               <a class="btn btn--ghost" href={withBase('/diagnose/')}>先做诊断</a>
             </div>
             <p class="form-note">本站题目为原创精编，不冒充历年真题；满分是训练目标，不构成考试结果承诺。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="paper-blueprint-section">
+        <div class="paper-blueprint">
+          <div class="paper-blueprint__head">
+            <div>
+              <span class="eyebrow">Paper blueprint</span>
+              <h2>这张卷子，按什么蓝图组卷？</h2>
+              <p>
+                {ids.length} 题不是随机拼盘。每个模块至少 {minModuleCount} 题；填空题含压轴，解答题覆盖方程、
+                函数面积、三角形相似、四边形折叠、圆切线与图形变换，最后用综合题练存在性分类。
+              </p>
+            </div>
+            <div class="paper-blueprint__seal" aria-hidden="true">
+              <strong>{ids.length}</strong>
+              <span>题 · {total} 分</span>
+            </div>
+          </div>
+
+          <div class="paper-blueprint__stats">
+            {sections.map((section) => (
+              <div>
+                <strong>{section.count}</strong>
+                <span>{section.title.replace(/^[一二三]、/, '')} · {section.points} 分</span>
+              </div>
+            ))}
+            <div>
+              <strong>{difficultyCounts.basic}</strong>
+              <span>基础题</span>
+            </div>
+            <div>
+              <strong>{difficultyCounts.medium}</strong>
+              <span>中档题</span>
+            </div>
+            <div>
+              <strong>{difficultyCounts.hard}</strong>
+              <span>压轴题</span>
+            </div>
+          </div>
+
+          <div class="paper-blueprint__grid">
+            <div class="paper-blueprint__panel">
+              <h3>模块覆盖</h3>
+              <div class="paper-module-bars">
+                {moduleCounts.map((module) => (
+                  <div class="paper-module-bar">
+                    <span>{module.index} {module.title}</span>
+                    <i><b style={`width:${(module.count / maxModuleCount) * 100}%`}></b></i>
+                    <strong>{module.count} 题</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="paper-blueprint__panel">
+              <h3>刻意安排</h3>
+              <ul class="paper-blueprint__notes">
+                <li>
+                  <strong>填空不再全为基础</strong>
+                  <span>
+                    {hardFillModules.length
+                      ? `含 ${hardFillModules.join('、')} 压轴填空`
+                      : '本轮未安排压轴填空'}
+                  </span>
+                </li>
+                <li>
+                  <strong>图形变换有解答题</strong>
+                  <span>
+                    {transformSolveCount
+                      ? `解答题含 ${transformSolveCount} 道图形变换`
+                      : '本轮未安排图形变换解答题'}
+                  </span>
+                </li>
+                <li>
+                  <strong>综合压轴留在最后</strong>
+                  <span>最后 2 道解答题，一道图形变换路径，一道存在性分类讨论</span>
+                </li>
+                <li>
+                  <strong>压轴不是“偏题”</strong>
+                  <span>每题都能在知识地图找到对应微课与练习</span>
+                </li>
+              </ul>
+              <div class="paper-blueprint__actions">
+                <a class="btn btn--ghost btn--sm" href={withBase('/map/#coverage-title')}>看覆盖矩阵</a>
+                <a class="btn btn--ink btn--sm" href={withBase('practice/?difficulty=hard&count=all')}>先练压轴</a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

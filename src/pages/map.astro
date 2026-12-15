@@ -2,7 +2,9 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { MODULES } from '../data/modules';
-import { QUESTIONS } from '../data/questions';
+import { QUESTIONS, QUESTION_MAP } from '../data/questions';
+import { DIAGNOSTIC_QUESTION_IDS } from '../data/diagnostic';
+import { MOCK_PAPER, paperQuestionIds } from '../data/papers';
 import { withBase } from '../lib/paths';
 
 const lessonEntries = await getCollection('lessons');
@@ -24,6 +26,30 @@ const tierCounts = (moduleId: string) => {
     total: questions.length,
   };
 };
+
+const countByModule = (ids: readonly string[]) => {
+  const counts = new Map<string, number>();
+  for (const id of ids) {
+    const question = QUESTION_MAP.get(id);
+    if (!question) continue;
+    counts.set(question.moduleId, (counts.get(question.moduleId) ?? 0) + 1);
+  }
+  return counts;
+};
+
+const diagnosticCounts = countByModule(DIAGNOSTIC_QUESTION_IDS);
+const mockIds = paperQuestionIds(MOCK_PAPER);
+const mockCounts = countByModule(mockIds);
+
+const totalTiers = {
+  basic: QUESTIONS.filter((question) => question.tier === 'basic').length,
+  medium: QUESTIONS.filter((question) => question.tier === 'medium').length,
+  hard: QUESTIONS.filter((question) => question.tier === 'hard').length,
+  total: QUESTIONS.length,
+};
+const totalQuestions = QUESTIONS.length;
+const totalDiagnostic = DIAGNOSTIC_QUESTION_IDS.length;
+const totalMock = mockIds.length;
 ---
 
 <BaseLayout
@@ -48,7 +74,7 @@ const tierCounts = (moduleId: string) => {
           </p>
         </div>
         <aside class="page-hero__aside">
-          <strong>16 节微课 · 60 道精编题</strong>
+          <strong>{lessonEntries.length} 节微课 · {QUESTIONS.length} 道精编题</strong>
           每个模块都有“学—练—查”的入口。建议按掌握度低的模块优先，而不是按页码顺序硬刷。
         </aside>
       </header>
@@ -69,6 +95,121 @@ const tierCounts = (moduleId: string) => {
         <span><i class="tag">压轴</i> 拆解、分类、存在性</span>
         <a href={withBase('/formulas/')}>公式速查 ↗</a>
       </div>
+
+      <section class="map-coverage" aria-labelledby="coverage-title">
+        <div class="map-coverage__head">
+          <div>
+            <span class="eyebrow">Coverage matrix</span>
+            <h2 id="coverage-title">每个模块，在诊断和模考里都有位置</h2>
+            <p>
+              题库保证练习量，诊断保证每个模块都被测到，仿真卷保证每个模块都进入限时场景。
+              三套内容互相校验，避免“学过但没练过”或“练过但没考过”。
+            </p>
+          </div>
+          <div class="map-coverage__stamp" aria-hidden="true">
+            <strong>8/8</strong>
+            <span>模块全覆盖</span>
+          </div>
+        </div>
+
+        <div class="coverage-table-wrap">
+          <table class="coverage-table">
+            <caption class="sr-only">八大模块在微课、题库、诊断和仿真卷中的覆盖情况</caption>
+            <thead>
+              <tr>
+                <th scope="col">模块</th>
+                <th scope="col">微课</th>
+                <th scope="col">题库</th>
+                <th scope="col">基础</th>
+                <th scope="col">中档</th>
+                <th scope="col">压轴</th>
+                <th scope="col">诊断</th>
+                <th scope="col">模考</th>
+              </tr>
+            </thead>
+            <tbody>
+              {MODULES.map((module) => {
+                const counts = tierCounts(module.id);
+                return (
+                  <tr>
+                    <th scope="row">
+                      <a href={`#${module.id}`}>
+                        <span>{module.index}</span>
+                        {module.title}
+                      </a>
+                    </th>
+                    <td>{lessonsByModule.get(module.id)?.length ?? 0}</td>
+                    <td><strong>{counts.total}</strong></td>
+                    <td>{counts.basic}</td>
+                    <td>{counts.medium}</td>
+                    <td>{counts.hard}</td>
+                    <td>{diagnosticCounts.get(module.id) ?? 0}</td>
+                    <td>{mockCounts.get(module.id) ?? 0}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">合计</th>
+                <td>{lessonEntries.length}</td>
+                <td><strong>{totalQuestions}</strong></td>
+                <td>{totalTiers.basic}</td>
+                <td>{totalTiers.medium}</td>
+                <td>{totalTiers.hard}</td>
+                <td>{totalDiagnostic}</td>
+                <td>{totalMock}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="coverage-scroll-hint">← 左右滑动表格，查看基础 / 中档 / 压轴 / 诊断 / 模考完整覆盖 →</p>
+
+        <p class="coverage-note">
+          读法：先看“压轴”一列，确认每个模块都有可拆解的压轴题；再看“诊断”和“模考”两列，
+          确认每个模块都能被检测和限时训练。任一列出现 0，就是下一轮补内容的优先级。
+        </p>
+      </section>
+
+      <section class="map-prescriptions" aria-labelledby="prescriptions-title">
+        <div class="map-prescriptions__head">
+          <div>
+            <span class="eyebrow">Training prescriptions</span>
+            <h2 id="prescriptions-title">四张处方，直接开始练</h2>
+            <p>链接会自动带上模块、难度和题量参数，进入专项训练即可开始。</p>
+          </div>
+          <a class="map-prescriptions__link" href={withBase('/practice/')}>自由组题 ↗</a>
+        </div>
+        <div class="map-prescriptions__grid">
+          <a class="prescription-card prescription-card--basic" href={withBase('practice/?difficulty=basic&count=10')}>
+            <span class="prescription-card__tag">处方 01</span>
+            <strong>基础清零</strong>
+            <p>10 道基础题，先把符号、计算和定义域做稳。</p>
+            <span class="prescription-card__action">开始 10 题 ↗</span>
+          </a>
+          <a class="prescription-card prescription-card--medium" href={withBase('practice/?difficulty=medium&count=10')}>
+            <span class="prescription-card__tag">处方 02</span>
+            <strong>中档稳固</strong>
+            <p>10 道中档题，重点练步骤完整和模型识别。</p>
+            <span class="prescription-card__action">开始 10 题 ↗</span>
+          </a>
+          <a class="prescription-card prescription-card--hard" href={withBase('practice/?difficulty=hard&count=all')}>
+            <span class="prescription-card__tag">处方 03</span>
+            <strong>压轴拆解</strong>
+            <p>把压轴题按“设元—建模—分类—结论”拆开练。</p>
+            <span class="prescription-card__action">练全部压轴 ↗</span>
+          </a>
+          <a class="prescription-card prescription-card--quad" href={withBase('practice/?module=quadrilateral&difficulty=hard&count=all')}>
+            <span class="prescription-card__tag">处方 04</span>
+            <strong>四边形压轴</strong>
+            <p>把菱形、平行四边形证明和折叠放在一起，练完整推理链。</p>
+            <span class="prescription-card__action">练 {tierCounts('quadrilateral').hard} 道压轴 ↗</span>
+          </a>
+        </div>
+        <p class="map-prescriptions__note">
+          不确定先补哪个模块？<a href={withBase('/diagnose/')}>用 16 题诊断定位薄弱模块 ↗</a>
+        </p>
+      </section>
 
       <div class="map-module-list">
         {MODULES.map((module) => {
@@ -140,6 +281,21 @@ const tierCounts = (moduleId: string) => {
                   </div>
                   <span class="map-module__count">{counts.total} 道专项题</span>
                 </footer>
+
+                <div class="map-module__prescriptions">
+                  <span>快速处方</span>
+                  <a href={withBase(`practice/?module=${module.id}&difficulty=basic&count=5`)}>
+                    基础 5 题 ↗
+                  </a>
+                  {counts.hard > 0 && (
+                    <a href={withBase(`practice/?module=${module.id}&difficulty=hard&count=all`)}>
+                      压轴 {counts.hard} 题 ↗
+                    </a>
+                  )}
+                  <a href={withBase(`practice/?module=${module.id}&type=solve&count=all`)}>
+                    解答题全部 ↗
+                  </a>
+                </div>
               </div>
             </section>
           );

@@ -82,9 +82,27 @@ export default function PracticeApp({ questions, baseUrl }: Props) {
   const [session, setSession] = useState<QuestionView[] | null>(null);
 
   useEffect(() => {
-    const moduleParam = new URLSearchParams(window.location.search).get('module');
+    const params = new URLSearchParams(window.location.search);
+    const moduleParam = params.get('module');
     if (moduleParam && MODULES.some((module) => module.id === moduleParam)) {
       setModuleFilter(moduleParam as ModuleId);
+    }
+
+    const tierParam = params.get('difficulty') ?? params.get('tier');
+    if (tierParam && ['basic', 'medium', 'hard'].includes(tierParam)) {
+      setTierFilter(tierParam as TierFilter);
+    }
+
+    const typeParam = params.get('type');
+    if (typeParam && ['choice', 'fill', 'solve'].includes(typeParam)) {
+      setTypeFilter(typeParam as TypeFilter);
+    }
+
+    const countParam = params.get('count');
+    if (countParam === 'all') {
+      setCount('all');
+    } else if (countParam && ['5', '10', '20'].includes(countParam)) {
+      setCount(Number(countParam) as CountFilter);
     }
   }, []);
 

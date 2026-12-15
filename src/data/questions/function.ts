@@ -150,4 +150,26 @@ export const functionQuestions: Question[] = [
     source: '原创精编',
     estimatedSeconds: 240,
   },
+  {
+    id: 'm3-09',
+    moduleId: 'function',
+    lessonId: 'quadratic-functions',
+    difficulty: 5,
+    tier: 'hard',
+    type: 'solve',
+    stem: '如图，抛物线 $y=-x^2+2x+3$ 与 $x$ 轴交于点 $A(-1,0)$、$B(3,0)$，与 $y$ 轴交于点 $C$。点 $P$ 是第一象限内抛物线上的动点，求 $\\triangle PBC$ 面积的最大值及此时点 $P$ 的坐标。',
+    answer: '最大面积为 $\\frac{27}{8}$，此时 $P\\left(\\frac32,\\frac{15}{4}\\right)$',
+    solution:
+      '设 $P(t,-t^2+2t+3)$，其中 $0<t<3$。直线 $BC$ 的解析式为 $y=-x+3$，即 $x+y-3=0$，$BC=3\\sqrt2$。点 $P$ 到直线 $BC$ 的距离为 $d=\\frac{|t+(-t^2+2t+3)-3|}{\\sqrt2}=\\frac{3t-t^2}{\\sqrt2}$。所以 $S_{\\triangle PBC}=\\frac12\\cdot3\\sqrt2\\cdot\\frac{3t-t^2}{\\sqrt2}=\\frac32(3t-t^2)=-\\frac32\\left(t-\\frac32\\right)^2+\\frac{27}{8}$。当 $t=\\frac32$ 时面积最大，最大值为 $\\frac{27}{8}$，此时 $P\\left(\\frac32,\\frac{15}{4}\\right)$。',
+    hint: '把 $\\triangle PBC$ 的面积写成关于点 $P$ 横坐标的二次函数。',
+    commonMistake: '忘记写点 $P$ 的横坐标范围；或点到直线距离的分子漏掉绝对值，导致面积符号出错。',
+    scoringPoints: [
+      '设点 $P$ 的坐标并写出 $0<t<3$',
+      '求直线 $BC$ 的解析式与 $BC$ 的长度',
+      '用点到直线距离表示高，建立面积函数',
+      '配方求最大值，并写出点 $P$ 的坐标',
+    ],
+    source: '原创精编',
+    estimatedSeconds: 300,
+  },
 ];

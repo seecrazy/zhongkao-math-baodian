@@ -228,7 +228,7 @@ const moduleQuestionCount = (moduleId: string) =>
         <span class="eyebrow">Diagnose first</span>
         <h2 class="section-title">别用“感觉”决定<br />先复习哪一章</h2>
         <p class="section-lead">
-          15 道题覆盖八大模块与三个难度层级。诊断看正确率、模块表现和错误分布，
+          16 道题覆盖八大模块与三个难度层级，每个模块 2 道题。诊断看正确率、模块表现和错误分布，
           不制造虚假的分数预测，只回答一个问题：下一步最该补哪里？
         </p>
         <div class="diagnose-feature-list">
@@ -291,7 +291,7 @@ const moduleQuestionCount = (moduleId: string) =>
         <div class="diagnose-float">
           <span>今天开始</span>
           <strong>15 分钟</strong>
-          <small>15 道题 · 自动判分</small>
+          <small>16 道题 · 自动判分</small>
         </div>
       </div>
     </div>
@@ -392,6 +392,10 @@ const moduleQuestionCount = (moduleId: string) =>
           </a>
         ))}
       </div>
+      <p class="home-map-prescriptions reveal">
+        <span>不知道先练哪一组？</span>
+        <a href={withBase('/map/#prescriptions-title')}>按四张训练处方直接开练 ↗</a>
+      </p>
     </div>
   </section>
 

@@ -92,11 +92,11 @@ describe('scoreMock', () => {
   });
 
   it('自评分数会被限制在 0 到该题满分之间', () => {
-    const solveId = 'm1-08';
+    const solveId = 'm2-08';
     const result = scoreMock(MOCK_PAPER, QUESTIONS, {}, { [solveId]: 999 });
     const solveScore = result.questionScores.find((item) => item.questionId === solveId);
-    expect(solveScore?.awarded).toBe(6);
-    expect(result.selfScore).toBe(6);
+    expect(solveScore?.awarded).toBe(8);
+    expect(result.selfScore).toBe(8);
 
     const negative = scoreMock(MOCK_PAPER, QUESTIONS, {}, { [solveId]: -10 });
     expect(negative.questionScores.find((item) => item.questionId === solveId)?.awarded).toBe(0);

@@ -105,7 +105,7 @@ export default function HomeToday({ questions, lessons, baseUrl }: Props) {
             <span className="home-start-main__icon" aria-hidden="true">◎</span>
             <span>
               <strong>开始 15 分钟满分诊断</strong>
-              <small>15 道题 · 8 个模块 · 自动生成 7 天修复计划</small>
+              <small>16 道题 · 8 个模块 · 自动生成 7 天修复计划</small>
             </span>
             <span className="home-start-main__arrow" aria-hidden="true">↗</span>
           </a>
