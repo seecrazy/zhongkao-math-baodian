@@ -12,7 +12,7 @@
 - **满分路线**：三种起点路线（先止损 / 稳中档 / 冲满分）与五关方法论，可按 120 / 150 分制和地区设置适配。
 - **知识地图**：八大模块、16 节核心微课、73 道原创精编训练题的内容入口；新增题库/诊断/模考覆盖矩阵与四张训练处方。
 - **专项训练**：按模块、难度、题型自由组题；支持 `module`、`difficulty`、`type`、`count` URL 参数深链；客观题即时判分，解答题展示评分点并支持自评。
-- **数学符号输入**：所有填空作答入口（诊断、专项训练、微课练习、模考、错题重做）内置数学符号快捷条，可插入 `√`、`π`、`°`、`²`、分数 `/`、`≤`、`≥`、括号、逗号与中括号；也支持 `sqrt3`、`3pi`、`<=`、`25/4` 等键盘写法并自动归一化。
+- **数学符号输入**：所有填空作答入口（诊断、专项训练、微课练习、模考、错题重做）内置可移植的数学符号输入模块（`src/components/math-symbol-input/`），基础 15 个、高级 18 个符号，可切换分组、在光标处插入或替换选区；也支持 `sqrt3`、`3pi`、`<=`、`25/4` 等键盘写法并自动归一化。模块可独立复用，见[使用说明](./src/components/math-symbol-input/README.md)。
 - **真题与模考**：25 题、120 分钟、120 分制的原创精编仿真卷（12 选择 + 6 填空 + 7 解答）；八个模块各 3–4 题，填空含压轴，解答含图形变换；附组卷蓝图说明。
 - **错题本**：答错自动归档，按 1 / 3 / 7 / 21 / 45 天间隔复习；支持重做、错因归类和掌握度分级。
 - **公式速查**：26 条核心公式，按模块筛选，标明适用条件与常见陷阱。
@@ -99,6 +99,7 @@ npm run build
 ├─ public/                        # favicon、manifest、robots、.nojekyll
 ├─ src/
 │  ├─ components/                 # React 交互岛与 Astro 通用组件
+│  │  └─ math-symbol-input/       # 可移植数学符号输入模块（含独立 README）
 │  ├─ content/lessons/            # 16 节 MDX 微课
 │  ├─ data/                       # 模块、题库、诊断、公式、仿真卷、站点文案
 │  ├─ layouts/                    # BaseLayout
@@ -138,10 +139,11 @@ npm test
 npm run build
 ```
 
-当前基线：Astro 检查 0 errors；Vitest 8 个测试文件、70 条测试通过；生产构建生成 30 个静态页面。详细记录见 [PROGRESS.md](./PROGRESS.md)。
+当前基线：Astro 检查 0 errors；Vitest 8 个测试文件、74 条测试通过；生产构建生成 30 个静态页面，Pagefind 索引 27 页。详细记录见 [PROGRESS.md](./PROGRESS.md)。
 
 ## 文档
 
 - [DESIGN.md](./DESIGN.md)：视觉概念、设计令牌、页面模式与交互规范。
 - [PROGRESS.md](./PROGRESS.md)：已完成范围、验证证据、已知限制与后续计划。
 - [HANDOFF.md](./HANDOFF.md)：维护者运行手册、内容扩展方式与常见问题。
+- [src/components/math-symbol-input/README.md](./src/components/math-symbol-input/README.md)：数学符号输入模块的独立使用说明、API 与移植步骤。

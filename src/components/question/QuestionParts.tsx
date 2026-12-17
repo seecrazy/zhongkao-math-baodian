@@ -1,7 +1,6 @@
-import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { QuestionView } from '../../data/types';
-import { MATH_SYMBOLS, insertMathSymbol } from '../../lib/mathSymbols';
+import { MathSymbolInput } from '../math-symbol-input';
 import { formatChoiceLetter } from '../../lib/quiz';
 import { ERROR_TYPES } from '../../lib/review';
 
@@ -64,118 +63,16 @@ export function FillAnswer({
   label?: string;
   placeholder?: string;
 }) {
-  const inputId = useId();
-  const helpId = `${inputId}-math-help`;
-  const inputRef = useRef<HTMLInputElement>(null);
-  const pendingCaret = useRef<number | null>(null);
-  const selectionRef = useRef<{ start: number; end: number } | null>(null);
-
-  useEffect(() => {
-    const input = inputRef.current;
-    if (pendingCaret.current !== null) {
-      const caret = Math.min(pendingCaret.current, input?.value.length ?? value.length);
-      pendingCaret.current = null;
-      selectionRef.current = { start: caret, end: caret };
-      if (input) {
-        input.focus({ preventScroll: true });
-        input.setSelectionRange(caret, caret);
-      }
-      return;
-    }
-    if (input && document.activeElement !== input) {
-      const end = input.value.length;
-      selectionRef.current = { start: end, end };
-    }
-  }, [value]);
-
-  const rememberSelection = () => {
-    const input = inputRef.current;
-    if (!input) return;
-    selectionRef.current = {
-      start: input.selectionStart ?? input.value.length,
-      end: input.selectionEnd ?? input.value.length,
-    };
-  };
-
-  const insertSymbol = (symbol: string) => {
-    if (disabled || !onChange) return;
-    const input = inputRef.current;
-    const focused = Boolean(input && document.activeElement === input);
-    const start = focused && input
-      ? (input.selectionStart ?? value.length)
-      : (selectionRef.current?.start ?? value.length);
-    const end = focused && input
-      ? (input.selectionEnd ?? start)
-      : (selectionRef.current?.end ?? start);
-    const inserted = insertMathSymbol(value, start, end, symbol);
-    pendingCaret.current = inserted.cursor;
-    onChange(inserted.value);
-  };
-
-  const symbolToolbarDisabled = disabled || !onChange;
-
   return (
-    <div className="fill-answer">
-      <label className="fill-answer__field" htmlFor={inputId}>
-        <span className="sr-only">{label}</span>
-        <input
-          id={inputId}
-          ref={inputRef}
-          className="field-input"
-          type="text"
-          value={value}
-          onChange={(event) => {
-            rememberSelection();
-            onChange?.(event.target.value);
-          }}
-          onSelect={rememberSelection}
-          onClick={rememberSelection}
-          onKeyUp={rememberSelection}
-          onBlur={rememberSelection}
-          disabled={disabled}
-          placeholder={placeholder}
-          autoComplete="off"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          aria-describedby={helpId}
-        />
-      </label>
-
-      <div className="math-symbol-bar">
-        <div className="math-symbol-bar__head">
-          <span className="math-symbol-bar__label" id={`${inputId}-symbols-label`}>
-            数学符号
-          </span>
-          <span className="math-symbol-bar__tip">点按插入光标处</span>
-        </div>
-        <div
-          className="math-symbol-bar__keys"
-          role="group"
-          aria-labelledby={`${inputId}-symbols-label`}
-          aria-controls={inputId}
-        >
-          {MATH_SYMBOLS.map((item) => (
-            <button
-              key={item.symbol}
-              type="button"
-              className="math-symbol-key"
-              onClick={() => insertSymbol(item.symbol)}
-              onMouseDown={(event) => event.preventDefault()}
-              disabled={symbolToolbarDisabled}
-              aria-label={`插入${item.label} ${item.symbol}`}
-              title={`插入${item.label} ${item.symbol}`}
-            >
-              {item.symbol}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <p className="math-symbol-help" id={helpId}>
-        点按符号插入光标处；也可直接输入 sqrt3、3pi、&lt;=、25/4 等写法，系统会自动识别。
-      </p>
-    </div>
+    <MathSymbolInput
+      value={value}
+      onChange={(next) => onChange?.(next)}
+      label={label}
+      placeholder={placeholder}
+      disabled={disabled || !onChange}
+      className="fill-answer"
+      helpText="点按符号插入光标处；可切换基础/高级符号，也可直接输入 sqrt3、3pi、<=、25/4 等写法，系统会自动识别。"
+    />
   );
 }
 

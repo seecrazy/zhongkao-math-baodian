@@ -24,6 +24,13 @@ const choiceQuestion: GradableQuestion = {
   answer: '$C$',
 };
 
+const advancedFillQuestion: GradableQuestion = {
+  id: 'fill-advanced',
+  type: 'fill',
+  answer: '$AB\\perp CD$',
+  acceptableAnswers: ['AB⊥CD', 'AB\\perp CD'],
+};
+
 describe('normalizeAnswer', () => {
   it('统一全角字符、空格、单位与符号', () => {
     expect(normalizeAnswer(' ３ √ ２ CM ')).toBe('3√2');
@@ -56,6 +63,34 @@ describe('normalizeAnswer', () => {
     expect(normalizeAnswer('120^\\circ')).toBe('120');
     expect(normalizeAnswer('x²y')).toBe('x2y');
   });
+
+  it('统一高级符号的 Unicode、ASCII 与 LaTeX 写法', () => {
+    expect(normalizeAnswer('a!=b')).toBe('a≠b');
+    expect(normalizeAnswer('a\\neq b')).toBe('a≠b');
+    expect(normalizeAnswer('a~=b')).toBe('a≈b');
+    expect(normalizeAnswer('a\\approx b')).toBe('a≈b');
+    expect(normalizeAnswer('a+-b')).toBe('a±b');
+    expect(normalizeAnswer('a\\pm b')).toBe('a±b');
+    expect(normalizeAnswer('AB\\perp CD')).toBe('ab⊥cd');
+    expect(normalizeAnswer('AB\\parallel CD')).toBe('ab∥cd');
+    expect(normalizeAnswer('\\triangle ABC')).toBe('△abc');
+    expect(normalizeAnswer('\\angle A')).toBe('∠a');
+    expect(normalizeAnswer('\\odot O')).toBe('⊙o');
+    expect(normalizeAnswer('\\cong')).toBe('≌');
+    expect(normalizeAnswer('\\sim')).toBe('∽');
+    expect(normalizeAnswer('\\because')).toBe('∵');
+    expect(normalizeAnswer('\\therefore')).toBe('∴');
+    expect(normalizeAnswer('a=>b')).toBe('a⇒b');
+    expect(normalizeAnswer('a<=>b')).toBe('a⇔b');
+    expect(normalizeAnswer('A\\Rightarrow B')).toBe('a⇒b');
+    expect(normalizeAnswer('A\\Leftrightarrow B')).toBe('a⇔b');
+    expect(normalizeAnswer('A\\ne B')).toBe('a≠b');
+    expect(normalizeAnswer('\\alpha+\\beta=\\theta')).toBe('α+β=θ');
+    expect(normalizeAnswer('AB∥CD')).toBe('ab∥cd');
+    expect(normalizeAnswer('∆ABC')).toBe('△abc');
+    expect(normalizeAnswer('≅')).toBe('≌');
+    expect(normalizeAnswer('∼')).toBe('∽');
+  });
 });
 
 describe('isFillCorrect', () => {
@@ -72,6 +107,13 @@ describe('isFillCorrect', () => {
 
   it('非填空题永远不返回正确', () => {
     expect(isFillCorrect(choiceQuestion, '2')).toBe(false);
+  });
+
+  it('高级符号的按钮写法、ASCII 与 LaTeX 写法都能判对', () => {
+    for (const value of ['AB⊥CD', 'ab⊥cd', 'AB\\perp CD']) {
+      expect(isFillCorrect(advancedFillQuestion, value), value).toBe(true);
+    }
+    expect(isFillCorrect(advancedFillQuestion, 'AB∥CD')).toBe(false);
   });
 
   it('真实填空题支持符号栏与 ASCII 替代输入', () => {
