@@ -1,7 +1,7 @@
 # 维护与交接手册 · 中考数学满分宝典
 
 > 面向下一位维护者。先读本文，再读 `README.md` / `DESIGN.md` / `PROGRESS.md`。  
-> 最后更新：2026-12-14
+> 最后更新：2026-12-17
 
 ## 1. 一分钟了解
 
@@ -10,6 +10,7 @@
 - **交互核心**：`src/components/*.tsx`（React 岛）。
 - **数据**：`src/data/*` + `src/content/lessons/*.mdx`。
 - **逻辑**：`src/lib/*`（判分、诊断、复习、模考、进度、存储）。
+- **填空输入**：`src/components/question/QuestionParts.tsx` 的 `FillAnswer` 统一提供数学符号快捷条；符号清单与插入逻辑在 `src/lib/mathSymbols.ts`；判分归一化在 `src/lib/quiz.ts`。
 - **样式**：`src/styles/global.css`（原生 CSS，全站设计系统）。
 - **搜索**：Pagefind，构建后生成在 `dist/pagefind`。
 - **部署**：GitHub Pages，`.github/workflows/deploy.yml`。
@@ -117,6 +118,8 @@ npm run preview
 6. 运行 `npm run build`，在浏览器检查公式与移动端布局。
 
 > 题号/模块号约定：`m1` 数与式、`m2` 方程与不等式、`m3` 函数、`m4` 三角形、`m5` 四边形、`m6` 圆、`m7` 图形变换、`m8` 综合/统计概率。新增时保持可读即可，测试会校验格式。
+
+> 填空题特殊符号：先看 `src/lib/mathSymbols.ts` 是否已有该符号，再确认 `normalizeAnswer()` 有对应 ASCII/LaTeX 归一化；`acceptableAnswers` 保持原有写法兼容。新增符号或归一化规则时补 `mathSymbols.test.ts` / `quiz.test.ts` 用例，并检查 390px / 320px 下符号栏布局。
 
 ### 4.2 新增/修改微课
 
@@ -236,6 +239,7 @@ React 组件通过 `useProgress()` / `useSettings()`（`src/components/hooks.ts`
 - 所有全局样式在 `src/styles/global.css`。
 - 文件按「基础 → 组件 → 页面 → 响应式 → 可访问性补丁」分块，使用 `/* ...-end */` 标记辅助定位。
 - 新增样式建议追加到文件末尾（在最后的可访问性补丁之后），不要随意打乱现有分块。
+- 数学符号快捷条样式在 `global.css` 的 `/* Question card and answer parts */` 区块：`.fill-answer`、`.math-symbol-bar`、`.math-symbol-key`（44px 触控键，390px 6 列 / 320px 4 列）。
 - 设计令牌在文件顶部 `:root`，颜色/字体/圆角优先用令牌，不写魔法值。
 - 断点顺序：1120 → 980 → 760 → 640。移动端样式写在对应 `@media (max-width: ...)` 内。
 - 新增页面后至少检查 390px / 768px / 1280px。
@@ -250,7 +254,8 @@ React 组件通过 `useProgress()` / `useSettings()`（`src/components/hooks.ts`
 npm test
 ```
 
-- `quiz.test.ts`：填空归一化、客观题判定。
+- `quiz.test.ts`：填空归一化（含根号、π、不等号、度数、上标、LaTeX 写法）、客观题判定、真实填空题的符号栏 / ASCII 输入。
+- `mathSymbols.test.ts`：符号清单与标签完整性、光标处插入、选区替换、越界钳制。
 - `review.test.ts`：间隔复习、错因、掌握度。
 - `diagnostic.test.ts`：诊断评分/等级/计划。
 - `date.test.ts`：本地日期键。
@@ -261,6 +266,7 @@ npm test
 ### 8.2 修改后的最低验证
 
 - 改判分/归一化：跑 `npm test`，补边界用例。
+- 改填空输入/符号栏：跑 `npm test`，在 390px / 320px 检查触控键尺寸、无横向溢出、鼠标/触摸与键盘插入都可用。
 - 改诊断/模考：跑测试，再走一遍完整浏览器流程。
 - 改题库/微课/公式：跑 `npm test` 和 `npm run build`。
 - 改样式：跑 Lighthouse（可访问性）或至少检查对比度/标题层级。
@@ -331,6 +337,16 @@ npm run preview
 
 GitHub Pages 会把站点部署在仓库子路径下，因此生产环境不受此限制。
 
+### Q10：填空题怎么输入 √、π、≤、°、²？
+
+任意填空输入框下方都有「数学符号」快捷条，点按即可插入到光标处；如果先选中了文字，会替换选区。键盘用户可 Tab 到符号按钮后按 Enter / Space；插入后焦点和光标回到输入框。也可以直接输入 `sqrt3`、`3pi`、`<=`、`25/4`、`x^2y`、`120度`、`\sqrt{3}`、`\le` 等写法，判分前会自动归一化。
+
+实现位置：
+
+- 符号清单与插入纯函数：`src/lib/mathSymbols.ts`。
+- 输入框与快捷条 UI：`src/components/question/QuestionParts.tsx` 的 `FillAnswer`（诊断、专项训练、微课练习、模考、错题重做共用）。
+- 判分归一化：`src/lib/quiz.ts` 的 `normalizeAnswer()`。
+
 ## 10. 交接检查清单
 
 - [ ] `npm ci` 可安装。
@@ -344,10 +360,11 @@ GitHub Pages 会把站点部署在仓库子路径下，因此生产环境不受�
 
 ## 11. 当前仓库状态
 
-- 版本：v1.1（内容增强）。
+- 版本：v1.2（数学符号输入体验修复）。
 - 内容：73 题、16 题诊断、25 题仿真卷；每个模块都有基础/中档/压轴题，诊断每模块 2 题，模考每模块 3–4 题。
-- 生产构建：30 个页面，Pagefind 索引 27 个页面（具体词数见构建日志）。
-- 测试：7 个文件 / 65 条通过。
+- 填空输入：全部填空入口共用数学符号快捷条与归一化逻辑；支持光标插入、选区替换、键盘操作与 `sqrt3` / `3pi` / `<=` / `25/4` 等替代写法。
+- 生产构建：30 个页面，Pagefind 索引 27 个页面 / 8069 词（具体词数见构建日志）。
+- 测试：8 个文件 / 70 条通过。
 - 文档：`README.md`、`DESIGN.md`、`PROGRESS.md`、`HANDOFF.md` 已就位。
 - Git：本地仓库已初始化并提交（详见 `git log`）。
-- 已知待办：移动端 Lighthouse 性能评分、真机测试、教师审校、真题扩展。
+- 已知待办：移动端 Lighthouse 性能评分、真机测试、教师审校、真题扩展；解答题过程记录仍为自由文本，未提供公式编辑器。

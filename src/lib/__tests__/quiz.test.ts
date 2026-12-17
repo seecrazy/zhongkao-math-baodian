@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { QUESTION_MAP } from '../../data/questions';
 import type { GradableQuestion } from '../../data/types';
 import {
   autoGrade,
@@ -33,9 +34,27 @@ describe('normalizeAnswer', () => {
 
   it('把常见 LaTeX 与中文写法转换为可比较形式', () => {
     expect(normalizeAnswer('\\frac{3}{4}')).toBe('3/4');
+    expect(normalizeAnswer('\\dfrac{3}{4}')).toBe('3/4');
     expect(normalizeAnswer('根号2')).toBe('√2');
     expect(normalizeAnswer('2pi')).toBe('2π');
     expect(normalizeAnswer('−3')).toBe('-3');
+  });
+
+  it('统一根号、π、不等号、角度与上标的键盘替代写法', () => {
+    expect(normalizeAnswer('6sqrt3')).toBe('6√3');
+    expect(normalizeAnswer('6sqrt(3)')).toBe('6√3');
+    expect(normalizeAnswer('6√(3)')).toBe('6√3');
+    expect(normalizeAnswer('6\\sqrt{3}')).toBe('6√3');
+    expect(normalizeAnswer('6根号3')).toBe('6√3');
+    expect(normalizeAnswer('3\\pi')).toBe('3π');
+    expect(normalizeAnswer('2<x<=3')).toBe('2<x≤3');
+    expect(normalizeAnswer('2<x\\le3')).toBe('2<x≤3');
+    expect(normalizeAnswer('-1\\le a<0')).toBe('-1≤a<0');
+    expect(normalizeAnswer('x>=1')).toBe('x≥1');
+    expect(normalizeAnswer('120度')).toBe('120');
+    expect(normalizeAnswer('120º')).toBe('120');
+    expect(normalizeAnswer('120^\\circ')).toBe('120');
+    expect(normalizeAnswer('x²y')).toBe('x2y');
   });
 });
 
@@ -53,6 +72,33 @@ describe('isFillCorrect', () => {
 
   it('非填空题永远不返回正确', () => {
     expect(isFillCorrect(choiceQuestion, '2')).toBe(false);
+  });
+
+  it('真实填空题支持符号栏与 ASCII 替代输入', () => {
+    const sqrtQuestion = QUESTION_MAP.get('m6-06')!;
+    for (const value of ['6√3', '6√(3)', '6sqrt3', '6sqrt(3)', '6\\sqrt{3}', '6根号3']) {
+      expect(isFillCorrect(sqrtQuestion, value), value).toBe(true);
+    }
+
+    const piQuestion = QUESTION_MAP.get('m6-02')!;
+    for (const value of ['3π', '3pi', '3*π', '3\\pi']) {
+      expect(isFillCorrect(piQuestion, value), value).toBe(true);
+    }
+
+    const inequalityQuestion = QUESTION_MAP.get('m2-04')!;
+    for (const value of ['2<x≤3', '2<x<=3', '2<x\\le3']) {
+      expect(isFillCorrect(inequalityQuestion, value), value).toBe(true);
+    }
+
+    const degreeQuestion = QUESTION_MAP.get('m7-06')!;
+    for (const value of ['120', '120°', '120度', '120º', '120^\\circ']) {
+      expect(isFillCorrect(degreeQuestion, value), value).toBe(true);
+    }
+
+    const powerQuestion = QUESTION_MAP.get('m1-04')!;
+    for (const value of ['x^2y', 'x²y', 'x2y']) {
+      expect(isFillCorrect(powerQuestion, value), value).toBe(true);
+    }
   });
 });
 

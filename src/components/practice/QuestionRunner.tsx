@@ -259,9 +259,6 @@ export default function QuestionRunner({
                     label="填写答案"
                     placeholder="例如：3 或 1≤x≤2"
                   />
-                  <p className="form-note">
-                    系统会忽略空格和常见符号差异；分数可写 1/2，根号可写 √2。
-                  </p>
                 </div>
               )}
 
