@@ -33,15 +33,15 @@ describe('学习模块与微课', () => {
 });
 
 describe('题库完整性', () => {
-  it('共 217 道原创题（73 道精编 + 144 道变式），ID 唯一', () => {
-    expect(QUESTIONS).toHaveLength(217);
-    expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(217);
-    expect(QUESTION_MAP.size).toBe(217);
+  it('共 1744 道原创题（73 道精编 + 144 道手工变式 + 1527 道参数化变式），ID 唯一', () => {
+    expect(QUESTIONS).toHaveLength(1744);
+    expect(new Set(QUESTIONS.map((question) => question.id)).size).toBe(1744);
+    expect(QUESTION_MAP.size).toBe(1744);
   });
 
   it('每道题都有题干、答案、解析与提示', () => {
     for (const question of QUESTIONS) {
-      expect(question.id).toMatch(/^m[1-8]-\d{2}$/);
+      expect(question.id).toMatch(/^m[1-8]-\d{2,3}$/);
       expect(question.stem.trim().length).toBeGreaterThan(0);
       expect(question.answer.trim().length).toBeGreaterThan(0);
       expect(question.solution.trim().length).toBeGreaterThan(0);
@@ -54,17 +54,20 @@ describe('题库完整性', () => {
     }
   });
 
-  it('选择题选项与正确索引合法，填空题答案非空', () => {
+  it('选择题选项互不重复，正确索引与答案一致；填空题答案非空', () => {
     for (const question of QUESTIONS) {
       if (question.type === 'choice') {
-        expect(question.options?.length).toBeGreaterThanOrEqual(2);
+        expect(question.options?.length).toBe(4);
+        expect(new Set(question.options).size).toBe(question.options?.length);
         expect(question.correctIndex).toBeTypeOf('number');
         expect(question.correctIndex).toBeGreaterThanOrEqual(0);
         expect(question.correctIndex).toBeLessThan(question.options!.length);
+        expect(question.options![question.correctIndex!]).toBe(question.answer);
         expect(question.scoringPoints).toBeUndefined();
       }
       if (question.type === 'fill') {
         expect(question.answer.length).toBeGreaterThan(0);
+        expect(question.acceptableAnswers?.length).toBeGreaterThan(0);
         expect(question.options).toBeUndefined();
       }
       if (question.type === 'solve') {
@@ -74,12 +77,17 @@ describe('题库完整性', () => {
     }
   });
 
+  it('全部题干全局唯一', () => {
+    expect(new Set(QUESTIONS.map((question) => question.stem)).size).toBe(QUESTIONS.length);
+  });
+
   it('三个难度层级都有足够题目', () => {
     const counts = questionCountByTier();
     expect(counts.basic).toBeGreaterThan(0);
     expect(counts.medium).toBeGreaterThan(0);
     expect(counts.hard).toBeGreaterThan(0);
-    expect(counts.basic + counts.medium + counts.hard).toBe(217);
+    expect(counts).toEqual({ basic: 491, medium: 761, hard: 492 });
+    expect(counts.basic + counts.medium + counts.hard).toBe(1744);
   });
 
   it('每道题的 moduleId 与 lessonId 属于同一模块', () => {
@@ -232,6 +240,41 @@ describe('仿真卷', () => {
 
   it('MOCK_PAPER 保持为第一套试卷', () => {
     expect(MOCK_PAPER).toBe(PAPERS[0]);
+  });
+
+  it('每道题在 200 套试卷中最多使用 3 次，且全部题目都被使用', () => {
+    const usage = new Map<string, number>();
+    for (const paper of PAPERS) {
+      for (const id of paperQuestionIds(paper)) {
+        usage.set(id, (usage.get(id) ?? 0) + 1);
+      }
+    }
+    expect(usage.size).toBe(QUESTIONS.length);
+    expect(Math.min(...usage.values())).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...usage.values())).toBeLessThanOrEqual(3);
+    expect(
+      QUESTIONS.filter((question) => (usage.get(question.id) ?? 0) > 3),
+    ).toEqual([]);
+  });
+
+  it('任意两套试卷平均重合约 0.24 题，最多重合 4 题', () => {
+    const paperSets = PAPERS.map((paper) => new Set(paperQuestionIds(paper)));
+    const overlaps: number[] = [];
+    let maximum = 0;
+    for (let i = 0; i < paperSets.length; i += 1) {
+      for (let j = i + 1; j < paperSets.length; j += 1) {
+        let shared = 0;
+        for (const id of paperSets[i]) {
+          if (paperSets[j].has(id)) shared += 1;
+        }
+        overlaps.push(shared);
+        maximum = Math.max(maximum, shared);
+      }
+    }
+    const average = overlaps.reduce((sum, value) => sum + value, 0) / overlaps.length;
+    expect(average).toBeLessThan(0.25);
+    expect(average).toBeCloseTo(0.2396, 3);
+    expect(maximum).toBeLessThanOrEqual(4);
   });
 });
 

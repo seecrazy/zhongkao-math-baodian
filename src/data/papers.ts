@@ -42,6 +42,17 @@ for (const question of QUESTIONS) {
   POOL.set(key, list);
 }
 
+/** 整套试卷库共用一份使用次数，组卷时优先选择被使用最少的同桶题目。 */
+const USAGE = new Map<string, number>();
+
+function takeLeastUsed(candidates: Question[], random: () => number): Question {
+  const minimum = Math.min(...candidates.map((question) => USAGE.get(question.id) ?? 0));
+  const pool = candidates.filter((question) => (USAGE.get(question.id) ?? 0) === minimum);
+  const picked = pool[Math.floor(random() * pool.length)];
+  USAGE.set(picked.id, (USAGE.get(picked.id) ?? 0) + 1);
+  return picked;
+}
+
 const SOLVE_POINT_PLANS: number[][] = [
   [8, 8, 8, 10, 10, 10, 12],
   [8, 8, 10, 10, 10, 10, 10],
@@ -83,21 +94,21 @@ function pickQuestion(
     (question) => !used.has(question.id),
   );
   if (exact.length > 0) {
-    return exact[Math.floor(random() * exact.length)];
+    return takeLeastUsed(exact, random);
   }
 
   const sameType = QUESTIONS.filter(
     (question) => question.moduleId === moduleId && question.type === type && !used.has(question.id),
   );
   if (sameType.length > 0) {
-    return sameType[Math.floor(random() * sameType.length)];
+    return takeLeastUsed(sameType, random);
   }
 
   const sameModule = QUESTIONS.filter(
     (question) => question.moduleId === moduleId && !used.has(question.id),
   );
   if (sameModule.length > 0) {
-    return sameModule[Math.floor(random() * sameModule.length)];
+    return takeLeastUsed(sameModule, random);
   }
 
   throw new Error(`题库不足以组卷：${moduleId} / ${tier} / ${type}`);
