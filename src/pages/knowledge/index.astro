@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { MODULES } from '../../data/modules';
+import { KNOWLEDGE_POINTS, knowledgePointsFor } from '../../data/knowledge';
+import { withBase } from '../../lib/paths';
+
+const total = KNOWLEDGE_POINTS.length;
+const moduleCards = MODULES.map((module) => ({
+  ...module,
+  points: knowledgePointsFor(module.id),
+}));
+const totalTags = new Set(KNOWLEDGE_POINTS.flatMap((point) => point.tags)).size;
+---
+
+<BaseLayout
+  title="知识点讲解"
+  description="中考数学八大模块知识点讲解：定义、公式、典型例题与易错点，配套微课与专项训练。"
+>
+  <div class="page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>知识点讲解</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">Knowledge points</span>
+          <h1>先把知识点讲透，<br />再去做题。</h1>
+          <p class="page-hero__lead">
+            每个知识点都按“定义—公式—例题—易错点”组织。先看懂一句话结论，再看一道标准例题，
+            最后用易错点检查自己是否真的理解。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>{total} 个知识点 · {MODULES.length} 个模块</strong>
+          与 16 节微课、专项训练和仿真卷共用同一套模块划分，学完可以直接跳到对应练习。
+        </aside>
+      </header>
+
+      <div class="knowledge-stats">
+        <div>
+          <strong>{total}</strong>
+          <span>知识点</span>
+        </div>
+        <div>
+          <strong>{MODULES.length}</strong>
+          <span>知识模块</span>
+        </div>
+        <div>
+          <strong>{totalTags}</strong>
+          <span>核心标签</span>
+        </div>
+        <p>建议先按模块浏览，再用“相关微课”和“专项训练”完成学—练闭环。</p>
+      </div>
+
+      <div class="knowledge-module-grid">
+        {moduleCards.map((module) => (
+          <a class={`knowledge-module-card knowledge-module-card--${module.accent}`} href={withBase(`/knowledge/${module.id}/`)}>
+            <div class="knowledge-module-card__top">
+              <span class="knowledge-module-card__index">{module.index}</span>
+              <span class="knowledge-module-card__glyph" aria-hidden="true">{module.glyph}</span>
+            </div>
+            <h2>{module.title}</h2>
+            <p>{module.description}</p>
+            <div class="knowledge-module-card__tags">
+              {module.topics.map((topic) => <span>{topic}</span>)}
+            </div>
+            <div class="knowledge-module-card__foot">
+              <span>{module.points.length} 个知识点</span>
+              <i aria-hidden="true">↗</i>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <section class="knowledge-index-note panel">
+        <span class="eyebrow eyebrow--gold">How to use</span>
+        <h2>知识点不是拿来背的，是拿来检查的</h2>
+        <div class="knowledge-index-steps">
+          <div>
+            <span>01</span>
+            <strong>先读定义</strong>
+            <p>用自己的话复述一遍，确认每个条件都理解。</p>
+          </div>
+          <div>
+            <span>02</span>
+            <strong>再看例题</strong>
+            <p>遮住解答，先自己想 30 秒，再对照步骤。</p>
+          </div>
+          <div>
+            <span>03</span>
+            <strong>最后看易错点</strong>
+            <p>把最容易丢分的那一句圈出来，做题前提醒自己。</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--ink" href={withBase('/map/')}>回到知识地图</a>
+          <a class="btn btn--ghost" href={withBase('/practice/')}>直接去专项训练</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

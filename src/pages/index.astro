@@ -6,7 +6,7 @@ import { FIVE_GATES, METHOD_STEPS, START_ROUTES } from '../data/site';
 import { MODULES } from '../data/modules';
 import { QUESTIONS } from '../data/questions';
 import { FORMULAS } from '../data/formulas';
-import { MOCK_PAPER } from '../data/papers';
+import { PAPERS } from '../data/papers';
 import { withBase } from '../lib/paths';
 
 const lessonEntries = await getCollection('lessons');
@@ -26,10 +26,6 @@ const questionRefs = QUESTIONS.map((question) => ({
   id: question.id,
   moduleId: question.moduleId,
 }));
-const mockQuestionCount = MOCK_PAPER.sections.reduce(
-  (total, section) => total + section.questionIds.length,
-  0,
-);
 const moduleQuestionCount = (moduleId: string) =>
   QUESTIONS.filter((question) => question.moduleId === moduleId).length;
 ---
@@ -128,8 +124,8 @@ const moduleQuestionCount = (moduleId: string) =>
           <span>条公式与条件</span>
         </div>
         <div>
-          <strong>{mockQuestionCount}</strong>
-          <span>题限时仿真卷</span>
+          <strong>{PAPERS.length}</strong>
+          <span>套 120 分仿真卷</span>
         </div>
         <p>一个真正可以执行的训练系统，而不是收藏夹里的“改天再看”。</p>
       </div>

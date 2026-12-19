@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOCK_PAPER, paperQuestionIds } from '../../data/papers';
+import { MOCK_PAPER, paperPoints, paperQuestionIds } from '../../data/papers';
 import { QUESTIONS } from '../../data/questions';
 import type { MockResponses, SelfScores } from '../types';
 import {
@@ -92,11 +92,14 @@ describe('scoreMock', () => {
   });
 
   it('自评分数会被限制在 0 到该题满分之间', () => {
-    const solveId = 'm2-08';
+    const solveId = paperQuestionIds(MOCK_PAPER).find(
+      (id) => questionMap.get(id)?.type === 'solve',
+    )!;
+    const maxPoints = paperPoints(MOCK_PAPER, solveId);
     const result = scoreMock(MOCK_PAPER, QUESTIONS, {}, { [solveId]: 999 });
     const solveScore = result.questionScores.find((item) => item.questionId === solveId);
-    expect(solveScore?.awarded).toBe(8);
-    expect(result.selfScore).toBe(8);
+    expect(solveScore?.awarded).toBe(maxPoints);
+    expect(result.selfScore).toBe(maxPoints);
 
     const negative = scoreMock(MOCK_PAPER, QUESTIONS, {}, { [solveId]: -10 });
     expect(negative.questionScores.find((item) => item.questionId === solveId)?.awarded).toBe(0);

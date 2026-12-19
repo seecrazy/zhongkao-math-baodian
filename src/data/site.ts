@@ -11,6 +11,7 @@ export const SITE = {
 export const NAV_ITEMS = [
   { href: '/path', label: '满分路线' },
   { href: '/map', label: '知识地图' },
+  { href: '/knowledge', label: '知识点' },
   { href: '/practice', label: '专项训练' },
   { href: '/papers', label: '真题模考' },
   { href: '/review', label: '错题本' },
@@ -198,6 +199,7 @@ export const FAQS = [
 export const FOOTER_LINKS = [
   { href: '/path', label: '满分路线' },
   { href: '/map', label: '知识地图' },
+  { href: '/knowledge', label: '知识点讲解' },
   { href: '/diagnose', label: '满分诊断' },
   { href: '/papers', label: '真题与仿真卷' },
   { href: '/formulas', label: '公式速查' },

@@ -5,6 +5,7 @@ import { MODULES } from '../data/modules';
 import { QUESTIONS, QUESTION_MAP } from '../data/questions';
 import { DIAGNOSTIC_QUESTION_IDS } from '../data/diagnostic';
 import { MOCK_PAPER, paperQuestionIds } from '../data/papers';
+import { KNOWLEDGE_POINTS, knowledgePointsFor } from '../data/knowledge';
 import { withBase } from '../lib/paths';
 
 const lessonEntries = await getCollection('lessons');
@@ -74,7 +75,7 @@ const totalMock = mockIds.length;
           </p>
         </div>
         <aside class="page-hero__aside">
-          <strong>{lessonEntries.length} 节微课 · {QUESTIONS.length} 道精编题</strong>
+          <strong>{lessonEntries.length} 节微课 · {KNOWLEDGE_POINTS.length} 个知识点 · {QUESTIONS.length} 道精编题</strong>
           每个模块都有“学—练—查”的入口。建议按掌握度低的模块优先，而不是按页码顺序硬刷。
         </aside>
       </header>
@@ -93,6 +94,7 @@ const totalMock = mockIds.length;
         <span><i class="tag tag--gold">基础</i> 概念、公式、直接运算</span>
         <span><i class="tag tag--red">中档</i> 模型、步骤、综合应用</span>
         <span><i class="tag">压轴</i> 拆解、分类、存在性</span>
+        <a href={withBase('/knowledge/')}>知识点讲解 ↗</a>
         <a href={withBase('/formulas/')}>公式速查 ↗</a>
       </div>
 
@@ -119,6 +121,7 @@ const totalMock = mockIds.length;
               <tr>
                 <th scope="col">模块</th>
                 <th scope="col">微课</th>
+                <th scope="col">知识点</th>
                 <th scope="col">题库</th>
                 <th scope="col">基础</th>
                 <th scope="col">中档</th>
@@ -139,6 +142,7 @@ const totalMock = mockIds.length;
                       </a>
                     </th>
                     <td>{lessonsByModule.get(module.id)?.length ?? 0}</td>
+                    <td>{knowledgePointsFor(module.id).length}</td>
                     <td><strong>{counts.total}</strong></td>
                     <td>{counts.basic}</td>
                     <td>{counts.medium}</td>
@@ -153,6 +157,7 @@ const totalMock = mockIds.length;
               <tr>
                 <th scope="row">合计</th>
                 <td>{lessonEntries.length}</td>
+                <td>{KNOWLEDGE_POINTS.length}</td>
                 <td><strong>{totalQuestions}</strong></td>
                 <td>{totalTiers.basic}</td>
                 <td>{totalTiers.medium}</td>
@@ -232,6 +237,9 @@ const totalMock = mockIds.length;
                   <div class="map-module__actions">
                     <a class="btn btn--ink btn--sm" href={withBase(`practice/?module=${module.id}`)}>
                       专项训练
+                    </a>
+                    <a class="btn btn--ghost btn--sm" href={withBase(`/knowledge/${module.id}/`)}>
+                      知识点
                     </a>
                     <a class="btn btn--ghost btn--sm" href={withBase('/lessons/')}>
                       全部微课

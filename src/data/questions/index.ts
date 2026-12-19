@@ -8,6 +8,7 @@ import { quadrilateralQuestions } from './quadrilateral';
 import { circleQuestions } from './circle';
 import { transformQuestions } from './transform';
 import { comprehensiveQuestions } from './comprehensive';
+import { generatedQuestions } from './generated';
 
 export const QUESTIONS: Question[] = [
   ...numberQuestions,
@@ -18,6 +19,7 @@ export const QUESTIONS: Question[] = [
   ...circleQuestions,
   ...transformQuestions,
   ...comprehensiveQuestions,
+  ...generatedQuestions,
 ];
 
 export const QUESTION_MAP = new Map(QUESTIONS.map((question) => [question.id, question]));

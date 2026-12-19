@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MockApp from '../../components/MockApp';
+import { PAPERS, PAPER_MAP, paperQuestionIds } from '../../data/papers';
+import { getQuestions } from '../../data/questions';
+import { renderQuestionViews } from '../../lib/math';
+import { withBase } from '../../lib/paths';
+
+export function getStaticPaths() {
+  return PAPERS.map((paper) => ({
+    params: { paper: paper.id },
+    props: { paperId: paper.id },
+  }));
+}
+
+const { paperId } = Astro.props;
+const paper = PAPER_MAP.get(paperId);
+if (!paper) {
+  throw new Error(`Unknown paper: ${paperId}`);
+}
+const questions = renderQuestionViews(getQuestions(paperQuestionIds(paper)));
+---
+
+<BaseLayout
+  title={paper.title}
+  description={`${paper.title}：${paper.durationMinutes} 分钟、25 题、120 分制原创仿真卷，覆盖八大模块；客观题自动判分，解答题按评分点自评。`}
+>
+  <div class="page-shell mock-page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <a href={withBase('/papers/')}>真题与模考</a>
+        <span>/</span>
+        <span>{paper.title}</span>
+      </nav>
+      <MockApp
+        paper={paper}
+        questions={questions}
+        baseUrl={withBase('/')}
+        client:load
+      />
+    </div>
+  </div>
+</BaseLayout>
