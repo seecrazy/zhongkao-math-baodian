@@ -11936,3 +11936,456 @@ textarea.field-input {
 }
 
 /* paper-library-end */
+
+/* Scratchpad */
+
+.scratch-launcher {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px 9px 9px;
+  border: 1px solid rgba(247, 244, 236, 0.24);
+  border-radius: 999px;
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: 0 14px 34px rgba(16, 42, 67, 0.26);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.scratch-launcher:hover {
+  background: var(--ink-2);
+  box-shadow: 0 18px 40px rgba(16, 42, 67, 0.3);
+  transform: translateY(-2px);
+}
+
+.scratch-launcher:active {
+  transform: translateY(0);
+}
+
+.scratch-launcher:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.scratch-launcher__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--gold);
+}
+
+.scratch-launcher__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.scratchpad {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 240;
+  display: flex;
+  flex-direction: column;
+  width: min(520px, calc(100vw - 48px));
+  height: min(620px, calc(100vh - 48px));
+  height: min(620px, calc(100dvh - 48px));
+  overflow: hidden;
+  border: 1px solid rgba(16, 42, 67, 0.16);
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow:
+    0 30px 90px rgba(16, 42, 67, 0.26),
+    0 2px 0 rgba(16, 42, 67, 0.06);
+  font-family: var(--font-sans);
+}
+
+.scratchpad:focus {
+  outline: none;
+}
+
+.scratchpad.is-expanded {
+  width: min(980px, calc(100vw - 48px));
+  height: min(800px, calc(100vh - 48px));
+  height: min(800px, calc(100dvh - 48px));
+}
+
+.scratchpad__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  padding: 10px 12px 10px 14px;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.scratchpad__title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.scratchpad__seal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(198, 161, 91, 0.72);
+  border-radius: 50%;
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.scratchpad__title strong {
+  display: block;
+  color: var(--paper);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.scratchpad__title small {
+  display: block;
+  overflow: hidden;
+  color: rgba(247, 244, 236, 0.7);
+  font-size: 10px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scratchpad__bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.scratchpad__icon-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(247, 244, 236, 0.22);
+  border-radius: 10px;
+  color: var(--paper);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.scratchpad__icon-button:hover {
+  border-color: rgba(247, 244, 236, 0.42);
+  background: rgba(247, 244, 236, 0.12);
+}
+
+.scratchpad__icon-button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.scratchpad__icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.scratchpad__tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  flex: none;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--paper-soft);
+}
+
+.scratchpad__tool-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.scratchpad__tool-group--end {
+  margin-left: auto;
+}
+
+.scratchpad__tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--ink-3);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.scratchpad__tool svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.scratchpad__tool:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--paper-strong);
+}
+
+.scratchpad__tool.is-active {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.scratchpad__tool.is-active:hover:not(:disabled) {
+  color: var(--paper);
+  background: var(--ink-2);
+}
+
+.scratchpad__tool.is-danger,
+.scratchpad__tool.is-danger:hover:not(:disabled) {
+  color: var(--white);
+  background: var(--red);
+}
+
+.scratchpad__tool:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.scratchpad__tool:focus-visible,
+.scratchpad__swatch:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 2px;
+}
+
+.scratchpad__swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 2px;
+}
+
+.scratchpad__swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: var(--swatch-color);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  cursor: pointer;
+  transition:
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.scratchpad__swatch:hover {
+  transform: scale(1.08);
+}
+
+.scratchpad__swatch.is-active {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.scratchpad__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background-color: #fffdf7;
+  background-image: radial-gradient(rgba(16, 42, 67, 0.16) 1px, transparent 1.1px);
+  background-size: 20px 20px;
+}
+
+.scratchpad__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+
+.scratchpad__canvas.is-eraser {
+  cursor: cell;
+}
+
+.scratchpad__canvas:focus {
+  outline: none;
+}
+
+.scratchpad__canvas:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.scratchpad__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+  pointer-events: none;
+}
+
+.scratchpad__empty p {
+  max-width: 280px;
+  margin: 0;
+}
+
+.scratchpad__empty strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink-3);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.scratchpad__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+  padding: 7px 12px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  background: var(--paper-soft);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@media (max-width: 980px) {
+  .scratch-launcher {
+    right: 16px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .scratchpad,
+  .scratchpad.is-expanded {
+    right: 16px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    width: min(560px, calc(100vw - 32px));
+    height: min(620px, calc(100vh - 108px - env(safe-area-inset-bottom)));
+    height: min(620px, calc(100dvh - 108px - env(safe-area-inset-bottom)));
+  }
+
+  .scratchpad.is-expanded {
+    width: calc(100vw - 32px);
+    height: calc(100vh - 108px - env(safe-area-inset-bottom));
+    height: calc(100dvh - 108px - env(safe-area-inset-bottom));
+  }
+}
+
+body.scratchpad-open {
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .scratch-launcher {
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    gap: 7px;
+    padding: 8px 13px 8px 8px;
+    font-size: 12px;
+  }
+
+  .scratch-launcher__icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .scratchpad,
+  .scratchpad.is-expanded {
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .scratchpad__bar {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-left: max(14px, env(safe-area-inset-left));
+  }
+
+  .scratchpad__icon-button--expand {
+    display: none;
+  }
+
+  .scratchpad__tools {
+    gap: 6px;
+    padding-right: max(10px, env(safe-area-inset-right));
+    padding-left: max(10px, env(safe-area-inset-left));
+  }
+
+  .scratchpad__tool {
+    min-height: 38px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .scratchpad__swatch {
+    width: 26px;
+    height: 26px;
+  }
+
+  .scratchpad__foot {
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding-left: max(12px, env(safe-area-inset-left));
+  }
+}
+
+/* scratchpad-end */

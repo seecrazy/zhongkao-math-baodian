@@ -10,6 +10,7 @@
 - **交互核心**：`src/components/*.tsx`（React 岛）。
 - **数据**：`src/data/*` + `src/content/lessons/*.mdx`。
 - **逻辑**：`src/lib/*`（判分、诊断、复习、模考、进度、存储）。
+- **草稿纸**：`src/components/ScratchPad.tsx`（全局悬浮入口与 Canvas 画布）+ `src/lib/scratchpad.ts`（状态清洗、上限与序列化）+ `src/lib/storage.ts` 的 `loadScratchpad()` / `saveScratchpad()`（键 `zkbaodian:scratchpad:v1`）；在 `src/layouts/BaseLayout.astro` 通过 `<ScratchPad client:load />` 挂载，样式位于 `src/styles/global.css` 的 `Scratchpad` 区块。
 - **填空输入**：`src/components/question/QuestionParts.tsx` 的 `FillAnswer` 统一接入可移植模块 `src/components/math-symbol-input/`（基础 15 / 高级 18 符号、组件、插入纯函数、独立样式与 README）；判分归一化在 `src/lib/quiz.ts`。
 - **样式**：`src/styles/global.css`（原生 CSS，全站设计系统）。
 - **搜索**：Pagefind，构建后生成在 `dist/pagefind`。
@@ -358,6 +359,15 @@ GitHub Pages 会把站点部署在仓库子路径下，因此生产环境不受�
 - 宿主适配：`src/components/question/QuestionParts.tsx` 的 `FillAnswer`（诊断、专项训练、微课练习、模考、错题重做共用）。
 - 判分归一化：`src/lib/quiz.ts` 的 `normalizeAnswer()`。
 
+### Q11：草稿纸保存在哪里？支持哪些输入？如何调整？
+
+- 草稿纸默认关闭，所有页面右下角有「草稿纸」悬浮按钮；打开后右下悬浮（手机全屏），`Esc` 关闭并归还焦点。
+- 笔画以 0–1 归一化坐标存入 `localStorage` 的 `zkbaodian:scratchpad:v1`，刷新、切页或关闭重开都会恢复；不会进入学习报告的 JSON 备份。
+- 输入统一用 Pointer Events：鼠标、触屏、手写笔均可；画布 `touch-action: none`，按 `pointerType` 映射笔迹与橡皮尺寸，按 `pressure` 调整粗细。
+- 撤销按钮与 Ctrl/⌘+Z 可回退最后一笔；清空需在 3 秒内连续点击两次确认。
+- 状态上限为 3000 笔、单笔 2000 点，超出保留最近笔迹；损坏或越界数据由 `src/lib/scratchpad.ts` 的 `sanitizeScratchState()` 清洗；容量或隐私模式禁用存储时，面板会提示关闭页面后丢失。
+- 如需修改笔迹颜色或默认粗细，编辑 `src/lib/scratchpad.ts` 的 `SCRATCH_INK_COLORS` 与 `src/components/ScratchPad.tsx` 的 `PEN_SIZES` / `ERASER_SIZES`；改变布局时同步检查 `global.css` 中 `Scratchpad` 区块与移动端底部标签栏的避让。
+
 ## 10. 交接检查清单
 
 - [ ] `npm ci` 可安装。
@@ -371,11 +381,12 @@ GitHub Pages 会把站点部署在仓库子路径下，因此生产环境不受�
 
 ## 11. 当前仓库状态
 
-- 版本：v1.5（题库扩容至 1744 题、低重复组卷、独立知识点栏目）。
+- 版本：v1.6（全站自由书写草稿纸；含 v1.5 的 1744 题与低重复组卷）。
 - 内容：1744 题（73 精编 + 144 手工变式 + 1527 参数化变式，基础 491 / 中档 761 / 压轴 492）、48 个知识点、16 题诊断、200 套 25 题仿真卷；每个模块都有基础/中档/压轴题，诊断每模块 2 题，每套模考覆盖八大模块且每模块至少 3 题；200 套中 1744 题全部被使用、单题最多出现 3 次、套间平均重合 0.2396 题且最多 4 题。
 - 填空输入：全部填空入口共用可移植 `MathSymbolInput` 模块与归一化逻辑；基础 15 / 高级 18 符号，支持光标插入、选区替换、键盘操作与 `sqrt3` / `3pi` / `<=` / `25/4` 等替代写法。
-- 生产构建：239 个页面（含 200 套 `/mock/[paper]` 与 9 个知识点页面），Pagefind 索引 236 个页面 / 9558 词（具体词数见构建日志）。
-- 测试：8 个文件 / 82 条通过。
+- 草稿纸：全站右下入口，Canvas 自由书写，兼容鼠标/触屏/手写笔，含压感粗细、橡皮、三色、撤销、清空、放大；笔画自动保存至 `zkbaodian:scratchpad:v1`。
+- 生产构建：239 个页面（含 200 套 `/mock/[paper]` 与 9 个知识点页面），Pagefind 索引 236 个页面 / 9564 词（具体词数见构建日志）。
+- 测试：9 个文件 / 86 条通过。
 - 文档：`README.md`、`DESIGN.md`、`PROGRESS.md`、`HANDOFF.md` 已就位。
-- Git：本地仓库已初始化并提交（详见 `git log`）；v1.5 变更见工作区状态。
+- Git：本地仓库已初始化并提交（详见 `git log`）；v1.6 草稿纸变更见工作区状态。
 - 已知待办：移动端 Lighthouse 性能评分、真机测试、教师审校、真题扩展；解答题过程记录仍为自由文本，未提供公式编辑器。

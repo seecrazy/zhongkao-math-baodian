@@ -1,5 +1,11 @@
 import { toDateKey } from './date';
 import { createMistake, scheduleReview } from './review';
+import {
+  createEmptyScratchState,
+  parseScratchState,
+  serializeScratchState,
+  type ScratchState,
+} from './scratchpad';
 import type {
   AppSettings,
   AttemptRecord,
@@ -24,6 +30,7 @@ export const STORAGE_KEYS = {
   progress: 'zkbaodian:progress:v1',
   mistakes: 'zkbaodian:mistakes:v1',
   mockSession: 'zkbaodian:mock-session:v1',
+  scratchpad: 'zkbaodian:scratchpad:v1',
 } as const;
 
 type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
@@ -297,6 +304,25 @@ export function loadMockSession(): MockSession | null {
 
 export function saveMockSession(session: MockSession): boolean {
   return writeJson(STORAGE_KEYS.mockSession, session);
+}
+
+export function loadScratchpad(): ScratchState {
+  if (!hasBrowserStorage()) return createEmptyScratchState();
+  try {
+    return parseScratchState(window.localStorage.getItem(STORAGE_KEYS.scratchpad));
+  } catch {
+    return createEmptyScratchState();
+  }
+}
+
+export function saveScratchpad(state: ScratchState): boolean {
+  if (!hasBrowserStorage()) return false;
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.scratchpad, serializeScratchState(state));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function clearMockSession(): void {
